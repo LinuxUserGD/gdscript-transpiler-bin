@@ -5,9 +5,6 @@ class_name Variable
 ##
 
 ## Method to process input string and list of tokens
-var variable: String = ""
-var res
-var type: String = ""
-var st: bool = false
-var equ: bool = false
-var is_const: bool = false
+var name: String = ""
+var type: String = "Variant"
+var value

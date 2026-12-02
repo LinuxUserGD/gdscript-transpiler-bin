@@ -1,8 +1,7 @@
-class_name Tokenn
-
+class_name Rparen
 ## GDScript Transpiler Properties Class
 ##
 ## Properties for Transpiler
 ##
-var id: int = 0
-var value: String = ""
+
+## Method to process input string and list of tokens

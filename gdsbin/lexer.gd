@@ -29,7 +29,7 @@ const KEYWORDS := {
 	"as": isTrue, "self": isTrue, "super": isTrue, "signal": isTrue, "func": isTrue,
 	"static": isTrue, "const": isTrue, "enum": isTrue, "var": isTrue, "breakpoint": isTrue,
 	"preload": isTrue, "await": isTrue, "assert": isTrue, "void": isTrue, "abstract": isTrue,
-	"and": isTrue, "or": isTrue, "not": isTrue, "isTrue": isTrue, "false": isTrue, "null": isTrue,
+	"and": isTrue, "or": isTrue, "not": isTrue, "true": isTrue, "false": isTrue, "null": isTrue,
 	"struct": isTrue, "interface": isTrue, "trait": isTrue, "namespace": isTrue,
 	"implements": isTrue, "with": isTrue, "pub": isTrue, "priv": isTrue,
 	"override": isTrue, "virtual": isTrue, "final": isTrue, "operator": isTrue,
