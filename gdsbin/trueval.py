@@ -1,6 +1,4 @@
-class_name = "Tokenn"
-id = 0
-value = ""
+class_name = "Trueval"
 
 
 def get_script():

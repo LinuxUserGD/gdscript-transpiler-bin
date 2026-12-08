@@ -1,5 +1,4 @@
-class_name = "Classn"
-classn = ""
+class_name = "Mul"
 
 
 def get_script():

@@ -1,5 +1,4 @@
-class_name = "Extend"
-extend = ""
+class_name = "Rparen"
 
 
 def get_script():

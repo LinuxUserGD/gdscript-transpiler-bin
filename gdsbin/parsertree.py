@@ -7,24 +7,78 @@ def printtree(element, level):
             dictionary = {}
             if len(element.elem) > 0:
                 for i in range(0, len(element.elem)):
-                    dictionary["Root" + str(i)] = printtree(element.elem[i], level)
+                    dictionary["Root " + str(i)] = printtree(element.elem[i], level)
             return dictionary
         case "Comment":
-            return {"Comment": {element.comment: None}}
-        case "Classn":
-            return {"class_name": {element.classn: None}}
-        case "Extend":
-            return {"extends": {element.extend: None}}
-        case "Function":
-            return {"Function": None}
+            return {"Comment": {"value": {element.value: None}}}
+        case "Classname":
+            return {"Classname": {"value": {element.value: None}}}
+        case "Inherits":
+            return {"Inherits": {"value": {element.value: None}}}
+        case "Ident":
+            return {"Ident": {"value": {element.value: None}}}
+        case "Emptyline":
+            return {"Emptyline": None}
         case "Variable":
-            return {"Variable": {element.variable: None}}
-        case "Forloop":
-            return {"Forloop": None}
-        case "Ifcond":
-            return {"Ifconf": None}
-        case "Callnew":
-            return {"Callnew": None}
+            return {
+                "Variable": {
+                    "name": {element.name: None},
+                    "type": {element.type: None},
+                    "value": printtree(element.value, level),
+                }
+            }
+        case "Constant":
+            return {
+                "Constant": {
+                    "name": {element.name: None},
+                    "type": {element.type: None},
+                    "value": printtree(element.value, level),
+                }
+            }
+        case "Stringexpr":
+            return {"Stringexpr": {"value": {element.value: None}}}
+        case "Numberexpr":
+            return {"Numberexpr": {"value": {element.value: None}}}
+        case "Expressions":
+            dictionary = {}
+            if len(element.elem) > 0:
+                for i in range(0, len(element.elem)):
+                    dictionary["Expression " + str(i)] = printtree(
+                        element.elem[i], level
+                    )
+            return dictionary
+        case "Operation":
+            return {"Operation": {"value": {element.value: None}}}
+        case "Lbracket":
+            return {"Lbracket": None}
+        case "Rbracket":
+            return {"Rbracket": None}
+        case "Lparen":
+            return {"Lparen": None}
+        case "Rparen":
+            return {"Rparen": None}
+        case "Lcurlybrace":
+            return {"Lcurlybrace": None}
+        case "Rcurlybrace":
+            return {"Rcurlybrace": None}
+        case "Comma":
+            return {"Comma": None}
+        case "Colon":
+            return {"Colon": None}
+        case "Plus":
+            return {"Plus": None}
+        case "Minus":
+            return {"Minus": None}
+        case "Mul":
+            return {"Mul": None}
+        case "Div":
+            return {"Div": None}
+        case "Trueval":
+            return {"Trueval": None}
+        case "Falseval":
+            return {"Falseval": None}
+        case "Nothingval":
+            return {"Nothingval": None}
     return {"": None}
 
 
@@ -39,148 +93,78 @@ def printpt(element, level):
                     out += printpt(e, level)
             return out
         case "Comment":
-            return element.comment + "\n"
-        case "Classn":
-            return "class_name " + element.classn + "\n"
-        case "Extend":
-            return "extends " + element.extend + "\n"
-        case "Function":
-            out = ""
-            out += "func " + element.function + "("
-            s = len(element.args)
-            if s != 0:
-                for i in range(0, s - 1, 1):
-                    out += eval_call(element.args[i]) + ", "
-                out += eval_call(element.args[s - 1])
-            out += ")"
-            if element.ret:
-                out += " -> "
-                out += element.res
-            out += ":"
-            out += "\n"
-            if element.root != None:
-                out += printpt(element.root, level + 1)
-            return out
+            return element.value + "\n"
+        case "Classname":
+            return "class_name " + element.value + "\n"
+        case "Inherits":
+            return "extends " + element.value + "\n"
+        case "Emptyline":
+            return "\n"
         case "Variable":
             out = "var"
-            if element.is_const:
-                out = "const"
-            out += " " + element.variable
-            if element.st:
-                out += ": "
-            if element.type != "":
-                out += element.type
-            if element.equ:
-                out += " = "
-                out += eval_call(element.res)
+            out += " " + element.name
+            if element.type != "Variant":
+                out += ": " + element.type
+            out += " = "
+            out += eval_call(element.value)
             return out + "\n"
-        case "Forloop":
-            out = "for"
-            out += " " + parse_call(element.f)
-            out += " " + "in"
-            out += " " + parse_call(element.i)
-            out += ":"
-            out += "\n"
-            if element.root != None:
-                out += printpt(element.root, level + 1)
-            return out
-        case "Ifcond":
-            out = "i"
-            out += "f"
-            out += " " + parse_call(element.i)
-            out += ":"
-            out += "\n"
-            if element.root != None:
-                out += printpt(element.root, level + 1)
-            return out
-        case "Callnew":
-            return parse_call(element) + "\n"
+        case "Constant":
+            out = "const"
+            out += " " + element.name
+            if element.type != "Variant":
+                out += ": " + element.type
+            out += " = "
+            out += eval_call(element.value)
+            return out + "\n"
     return ""
 
 
 def eval_call(element):
     out = ""
     if element != None:
-        if element.get_script().get_global_name() == "Stringname":
-            out += element.string
-        elif element.get_script().get_global_name() == "Dictionaryname":
-            out += "{}"
-        elif element.get_script().get_global_name() == "Callnew":
-            if element.builtin_function:
-                out += element.name.lower()
-            else:
-                out += element.name
-            if element.function:
-                out += "("
-                s = len(element.args)
-                if s != 0:
-                    for i in range(0, s - 1, 1):
-                        out += eval_call(element.args[i]) + ", "
-                    out += eval_call(element.args[s - 1])
-                out += ")"
-            while element.callnew != None:
-                element = element.callnew
-                out += "."
-                if element.builtin_function:
-                    out += element.name.lower()
-                else:
-                    out += element.name
-                if element.function:
-                    out += "("
-                    s = len(element.args)
-                    if s != 0:
-                        for i in range(0, s - 1, 1):
-                            out += eval_call(element.args[i])
-                            out += ", "
-                        out += eval_call(element.args[s - 1])
-                    out += ")"
-        else:
-            out += str(element).replace(" ", "")
-    return out
-
-
-def parse_call(element):
-    out = ""
-    if element.builtin_function:
-        out += element.name.lower()
-    else:
-        out += element.name
-    if element.function:
-        out += "("
-        s = len(element.args)
-        if s != 0:
-            for i in range(0, s - 1, 1):
-                out += eval_call(element.args[i]) + ", "
-            out += eval_call(element.args[s - 1])
-        out += ")"
-    while element.callnew != None:
-        element = element.callnew
-        out += "."
-        if element.builtin_function:
-            out += element.name.lower()
-        else:
-            out += element.name
-        if element.function:
+        if element.get_script().get_global_name() == "Stringexpr":
+            out += '"'
+            out += element.value
+            out += '"'
+        elif element.get_script().get_global_name() == "Numberexpr":
+            out += element.value
+        elif element.get_script().get_global_name() == "Operation":
+            out += element.value
+        elif element.get_script().get_global_name() == "Ident":
+            out += element.value
+        elif element.get_script().get_global_name() == "Lbracket":
+            out += "["
+        elif element.get_script().get_global_name() == "Rbracket":
+            out += "]"
+        elif element.get_script().get_global_name() == "Lparen":
             out += "("
-            s = len(element.args)
-            if s != 0:
-                for i in range(0, s - 1, 1):
-                    out += eval_call(element.args[i])
-                    out += ", "
-                out += eval_call(element.args[s - 1])
+        elif element.get_script().get_global_name() == "Rparen":
             out += ")"
-    if element.equ:
-        if element.op == "":
-            out += " = "
-        elif element.op == "PLUS":
-            out += " += "
-        elif element.op == "MINUS":
-            out += " -= "
-        elif element.op == "ASTERISK":
-            out += " *= "
-        elif element.op == "SLASH":
-            out += " /= "
-        out += eval_call(element.res)
+        elif element.get_script().get_global_name() == "Lcurlybrace":
+            out += "{"
+        elif element.get_script().get_global_name() == "Rcurlybrace":
+            out += "}"
+        elif element.get_script().get_global_name() == "Comma":
+            out += ", "
+        elif element.get_script().get_global_name() == "Colon":
+            out += ": "
+        elif element.get_script().get_global_name() == "Plus":
+            out += " + "
+        elif element.get_script().get_global_name() == "Minus":
+            out += " - "
+        elif element.get_script().get_global_name() == "Mul":
+            out += " * "
+        elif element.get_script().get_global_name() == "Div":
+            out += " / "
+        elif element.get_script().get_global_name() == "Trueval":
+            out += "true"
+        elif element.get_script().get_global_name() == "Falseval":
+            out += "false"
+        elif element.get_script().get_global_name() == "Nothingval":
+            out += "null"
+        elif element.get_script().get_global_name() == "Expressions":
+            for e in element.elem:
+                out += eval_call(e)
     return out
 
 

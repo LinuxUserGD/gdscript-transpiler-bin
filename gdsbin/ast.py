@@ -1,364 +1,315 @@
 class_name = "Ast"
-import gdsbin.key
-
-key = type(gdsbin.key)(gdsbin.key.__name__, gdsbin.key.__doc__)
-key.__dict__.update(gdsbin.key.__dict__)
-import gdsbin.keyword
-
-keyword = type(gdsbin.keyword)(gdsbin.keyword.__name__, gdsbin.keyword.__doc__)
-keyword.__dict__.update(gdsbin.keyword.__dict__)
 
 
-def ast(startln, endln, level, root, unit, con):
-    for i in range(startln, endln, 1):
-        input = unit[i]
-        conline = con[i]
-        if len(input) < level + 1:
-            continue
-        tabcount = 0
-        for ii in range(0, len(input), 1):
-            if input[ii].id == key.KEY_TAB:
-                tabcount += 1
-            else:
-                break
-        if tabcount > level:
-            continue
-        elif tabcount < level:
-            break
-        if root == None:
-            import gdsbin.root
+def to_output(token):
+    Tc_rev = [
+        "NEWLINE",
+        "INDENT",
+        "DEDENT",
+        "EOF",
+        "IDENT",
+        "KEYWORD",
+        "NUMBER",
+        "STRING",
+        "FSTRING",
+        "ANNOTATION",
+        "NODEPATH",
+        "COMMENT",
+        "OP",
+    ]
+    return [
+        Tc_rev[token["tc_type"]],
+        token["tc_value"],
+        str(token["tc_line"]),
+        str(token["tc_col"]),
+    ]
 
-            root = type(gdsbin.root)(gdsbin.root.__name__, gdsbin.root.__doc__)
-            root.__dict__.update(gdsbin.root.__dict__)
-            root.elem = []
-        if input[level].id == key.KEY_NUMBERSIGN:
-            _number_sign(root, conline, level)
-            continue
-        if input[level].id == keyword.KW_NUMBERSIGN2:
-            _number_sign(root, conline, level)
-            continue
-        if input[level].id == keyword.KW_CLASSNAME:
-            _classname(root, input, level)
-            continue
-        if input[level].id == keyword.KW_EXTENDS:
-            _extend(root, input, level)
-            continue
-        if input[level].id == keyword.KW_FUNCTION:
-            _function(i, endln, level, root, input, unit, con)
-            continue
-        if input[level].id == keyword.KW_FOR:
-            _for_in(i, endln, level, root, input, unit, con)
-            continue
-        if input[level].id == keyword.KW_IF:
-            _if_cond(i, endln, level, root, input, unit, con)
-            continue
-        if input[level].id == keyword.KW_VARIABLE:
-            is_const = False
-            _variable(root, input, level, is_const)
-            continue
-        if input[level].id == keyword.KW_CONST:
-            is_const = True
-            _variable(root, input, level, is_const)
-            continue
-        _call(root, input, level)
+
+def parse_statements(startunit, endunit, root, unit):
+    i = startunit
+    while i < endunit:
+        input1 = unit[i]
+        if input1[0] == "KEYWORD" and input1[1] == "class_name":
+            i += parse_class_name(root, unit, i)
+        elif input1[0] == "KEYWORD" and input1[1] == "extends":
+            i += parse_extend(root, unit, i)
+        elif input1[0] == "KEYWORD" and input1[1] == "var":
+            i += parse_variable(root, unit, i)
+        elif input1[0] == "KEYWORD" and input1[1] == "const":
+            i += parse_constant(root, unit, i)
+        elif input1[0] == "COMMENT":
+            i += parse_comment(root, input1[1])
+        elif input1[0] == "NEWLINE":
+            i += parse_newline(root)
+        i += 1
     return root
 
 
-def _number_sign(root, conline, level):
-    import gdsbin.comment
-
-    comment = type(gdsbin.comment)(gdsbin.comment.__name__, gdsbin.comment.__doc__)
-    comment.__dict__.update(gdsbin.comment.__dict__)
-    comment.comment = _cut_string(conline, level)
-    root.elem.append(comment)
-
-
-# print(input)
-def _number_sign_2(root, conline, level):
-    import gdsbin.comment
-
-    comment = type(gdsbin.comment)(gdsbin.comment.__name__, gdsbin.comment.__doc__)
-    comment.__dict__.update(gdsbin.comment.__dict__)
-    comment.comment = _cut_string(conline, level)
-    root.elem.append(comment)
-
-
-# print(input)
-def _classname(root, input, level):
-    import gdsbin.classn
-
-    classn = type(gdsbin.classn)(gdsbin.classn.__name__, gdsbin.classn.__doc__)
-    classn.__dict__.update(gdsbin.classn.__dict__)
-    classn.classn = input[level + 1].value
-    root.elem.append(classn)
-
-
-# print(input)
-def _extend(root, input, level):
-    import gdsbin.extend
-
-    extend = type(gdsbin.extend)(gdsbin.extend.__name__, gdsbin.extend.__doc__)
-    extend.__dict__.update(gdsbin.extend.__dict__)
-    extend.extend = input[level + 1].value
-    root.elem.append(extend)
-
-
-# print(input)
-def _call(root, input, level):
-    callx = _new_call(input, level)
-    root.elem.append(callx)
-
-
-# print(input)
-def _arg_call(input, level):
-    import gdsbin.callnew
-
-    callnew = type(gdsbin.callnew)(gdsbin.callnew.__name__, gdsbin.callnew.__doc__)
-    callnew.__dict__.update(gdsbin.callnew.__dict__)
-    s = len(input)
-    if level + 1 < s:
-        if input[level + 1].id == key.KEY_PERIOD:
-            callnew.name = input[level].value
-            callnew.callnew = _new_call(input, level + 2)
-        elif len(input) > 2:
-            callnew.name = _eval_string(input, 0).string
-    else:
-        callnew.name = input[level].value
-    return callnew
-
-
-def _new_call(input, level):
-    import gdsbin.callnew
-
-    callnew = type(gdsbin.callnew)(gdsbin.callnew.__name__, gdsbin.callnew.__doc__)
-    callnew.__dict__.update(gdsbin.callnew.__dict__)
-    s = len(input)
-    if level + 1 < s:
-        if input[level + 1].id == key.KEY_PERIOD:
-            callnew.name = input[level].value
-            callnew.callnew = _new_call(input, level + 2)
-        elif input[level + 1].id == key.KEY_EQUAL:
-            callnew.name = input[level].value
-            callnew.equ = True
-            array = []
-            for i in range(level + 2, len(input)):
-                array.append(input[i])
-            callnew.res = _eval(array)
-        elif input[level + 1].id in [
-            key.KEY_PLUS,
-            key.KEY_MINUS,
-            key.KEY_ASTERISK,
-            key.KEY_SLASH,
-        ]:
-            callnew.name = input[level].value
-            callnew.equ = True
-            callnew.op = input[level + 1].value
-            array = []
-            for i in range(level + 2, len(input)):
-                array.append(input[i])
-            callnew.res = _eval(array)
-        elif input[
-            level + 1
-        ].id == key.KEY_PARENLEFT and key.KEY_PARENRIGHT in _get_ids(input):
-            end = _get_ids(input).index(key.KEY_PARENRIGHT, level + 2)
-            callnew.name = input[level].value
-            callnew.function = True
-            callnew.builtin_function = _builtin_function(input[level])
-            args = []
-            for i in range(level + 2, end):
-                args.append(input[i])
-            if len(args) != 0:
-                callnew.args = _eval_function_args(args)
-        elif len(input) > 2:
-            callnew.name = _eval_string(input, 0).string
-    elif level + 1 == s:
-        callnew.name = input[level].value
-    return callnew
-
-
-def _get_ids(tokens):
-    arr = []
-    for i in tokens:
-        arr.append(i.id)
-    return arr
-
-
-def _eval_dictionary(_array):
-    import gdsbin.dictionaryname
-
-    dictionaryname = type(gdsbin.dictionaryname)(
-        gdsbin.dictionaryname.__name__, gdsbin.dictionaryname.__doc__
-    )
-    dictionaryname.__dict__.update(gdsbin.dictionaryname.__dict__)
-    dictionaryname.items = []
-    return dictionaryname
-
-
-def _cut_string(msg, level):
-    l = len(msg)
-    return right(msg, l - level)
-
-
-def _eval_string(array, level):
-    s = ""
-    for i in range(level, level + 3):
-        s += array[i].value
-    import gdsbin.stringname
-
-    stringname = type(gdsbin.stringname)(
-        gdsbin.stringname.__name__, gdsbin.stringname.__doc__
-    )
-    stringname.__dict__.update(gdsbin.stringname.__dict__)
-    stringname.string = s
-    return stringname
-
-
-def _eval_function_args(array):
-    arr = []
-    ast_arr = []
-    import gdsbin.tokenn
-
-    tokenn = type(gdsbin.tokenn)(gdsbin.tokenn.__name__, gdsbin.tokenn.__doc__)
-    tokenn.__dict__.update(gdsbin.tokenn.__dict__)
-    tokenn.id = key.KEY_COMMA
-    tokenn.value = ","
-    array.append(tokenn)
-    for i in range(0, len(array)):
-        if array[i].id == key.KEY_COMMA:
-            ast_arr.append(_arg_call(arr, 0))
-            arr = []
-        else:
-            arr.append(array[i])
-    return ast_arr
-
-
-def _variable(root, input, level, is_const):
+def parse_variable(root, unit, i):
     import gdsbin.variable
 
     variable = type(gdsbin.variable)(gdsbin.variable.__name__, gdsbin.variable.__doc__)
     variable.__dict__.update(gdsbin.variable.__dict__)
-    variable.variable = input[level + 1].value
-    variable.is_const = is_const
-    if input[level + 2].id == key.KEY_COLON:
-        variable.st = True
-        level += 1
-        if input[level + 2].id != key.KEY_EQUAL:
-            variable.type = input[level + 2].value
-            level += 1
-    if input[level + 2].id == key.KEY_EQUAL:
-        variable.equ = True
-        level += 1
-        array = []
-        for i in range(level + 2, len(input)):
-            array.append(input[i])
-        variable.res = _eval(array)
+    input2 = unit[i + 1]
+    variable.name = input2[1]
+
+    input3 = unit[i + 2]
+    shift = 0
+    if input3[0] == "OP" and input3[1] == ":":
+        shift = 2
+        input4 = unit[i + 3]
+        variable.type = input4[1]
+    length = len(unit)
+    arr = []
+    for r in range(i + 3 + shift, length):
+        if unit[r][0] == "NEWLINE":
+            break
+        else:
+            arr.append(unit[r])
+    import gdsbin.expressions
+
+    expressions = type(gdsbin.expressions)(
+        gdsbin.expressions.__name__, gdsbin.expressions.__doc__
+    )
+    expressions.__dict__.update(gdsbin.expressions.__dict__)
+    for u in arr:
+        res = eval_expression([u])
+        expressions.elem.append(res)
+    size = len(arr)
+    variable.value = expressions
     root.elem.append(variable)
+    return 3 + size + shift
 
 
-# print(input)
-def _builtin_function(function):
-    return function.id == keyword.KW_NEW
+def parse_constant(root, unit, i):
+    import gdsbin.constant
+
+    constant = type(gdsbin.constant)(gdsbin.constant.__name__, gdsbin.constant.__doc__)
+    constant.__dict__.update(gdsbin.constant.__dict__)
+    input2 = unit[i + 1]
+    constant.name = input2[1]
+
+    input3 = unit[i + 2]
+    shift = 0
+    if input3[0] == "OP" and input3[1] == ":":
+        shift = 2
+        input4 = unit[i + 3]
+        constant.type = input4[1]
+    length = len(unit)
+    arr = []
+    for r in range(i + 3 + shift, length):
+        if unit[r][0] == "NEWLINE":
+            break
+        else:
+            arr.append(unit[r])
+    import gdsbin.expressions
+
+    expressions = type(gdsbin.expressions)(
+        gdsbin.expressions.__name__, gdsbin.expressions.__doc__
+    )
+    expressions.__dict__.update(gdsbin.expressions.__dict__)
+    for u in arr:
+        res = eval_expression([u])
+        expressions.elem.append(res)
+    size = len(arr)
+    constant.value = expressions
+    root.elem.append(constant)
+    return 3 + size + shift
 
 
-def _eval(array):
-    s = len(array)
-    variable = None
-    if array[0].id == key.KEY_BRACELEFT and array[s - 1].id == key.KEY_BRACERIGHT:
-        variable = _eval_dictionary(array)
-        return variable
-    if len(array) == 3:
-        if array[0].id == key.KEY_QUOTEDBL and array[2].id == key.KEY_QUOTEDBL:
-            variable = _eval_string(array, 0)
-            return variable
-    variable = _new_call(array, 0)
-    return variable
+def eval_expression(unit):
+    length = len(unit)
+    if length == 1:
+        input = unit[0]
+        if input[0] == "STRING":
+            import gdsbin.stringexpr
 
-
-def _for_in(startln, endln, level, root, input, unit, con):
-    import gdsbin.forloop
-
-    forloop = type(gdsbin.forloop)(gdsbin.forloop.__name__, gdsbin.forloop.__doc__)
-    forloop.__dict__.update(gdsbin.forloop.__dict__)
-    begin = -1
-    if keyword.KW_IN in _get_ids(input):
-        begin = _get_ids(input).index(keyword.KW_IN, level + 2)
-    end = len(input)
-    f = []
-    for i in range(level + 1, begin):
-        f.append(input[i])
-    x = []
-    for i in range(begin + 1, end - 1):
-        x.append(input[i])
-    forloop.f = _new_call(f, 0)
-    forloop.i = _new_call(x, 0)
-    forloop.root = ast(startln + 1, endln, level + 1, forloop.root, unit, con)
-    root.elem.append(forloop)
-
-
-def _if_cond(startln, endln, level, root, input, unit, con):
-    import gdsbin.ifcond
-
-    ifcond = type(gdsbin.ifcond)(gdsbin.ifcond.__name__, gdsbin.ifcond.__doc__)
-    ifcond.__dict__.update(gdsbin.ifcond.__dict__)
-    end = len(input)
-    i = []
-    for x in range(level + 1, end - 1):
-        i.append(input[x])
-    ifcond.i = _new_call(i, 0)
-    ifcond.root = ast(startln + 1, endln, level + 1, ifcond.root, unit, con)
-    root.elem.append(ifcond)
-
-
-def _function(startln, endln, level, root, input, unit, con):
-    import gdsbin.function
-
-    function = type(gdsbin.function)(gdsbin.function.__name__, gdsbin.function.__doc__)
-    function.__dict__.update(gdsbin.function.__dict__)
-    function.args = []
-    function.function = input[level + 1].value
-    begin = -1
-    if key.KEY_PARENLEFT in _get_ids(input):
-        begin = _get_ids(input).index(key.KEY_PARENLEFT, level + 2)
-    end = -1
-    if key.KEY_PARENRIGHT in _get_ids(input):
-        end = _get_ids(input).index(key.KEY_PARENRIGHT, begin + 1)
-    arrow1 = -1
-    if key.KEY_MINUS in _get_ids(input):
-        arrow1 = _get_ids(input).index(key.KEY_MINUS, end + 1)
-    arrow2 = -1
-    if key.KEY_GREATER in _get_ids(input):
-        arrow2 = _get_ids(input).index(key.KEY_GREATER, arrow1 + 1)
-    colon = -1
-    if key.KEY_COLON in _get_ids(input):
-        colon = _get_ids(input).index(key.KEY_COLON, end + 1)
-    if arrow1 > 0 and arrow2 > 0:
-        function.ret = True
-        function.res = input[colon - 1].value
-    add = True
-    while end - begin > 1:
-        if add:
-            import gdsbin.stringname
-
-            stringname = type(gdsbin.stringname)(
-                gdsbin.stringname.__name__, gdsbin.stringname.__doc__
+            stringexpr = type(gdsbin.stringexpr)(
+                gdsbin.stringexpr.__name__, gdsbin.stringexpr.__doc__
             )
-            stringname.__dict__.update(gdsbin.stringname.__dict__)
-            stringname.string = input[begin + 1].value
-            function.args.append(stringname)
-            add = False
-        if input[begin + 1].id == key.KEY_COMMA:
-            add = True
-        begin += 1
-    function.root = ast(startln + 1, endln, level + 1, function.root, unit, con)
-    root.elem.append(function)
+            stringexpr.__dict__.update(gdsbin.stringexpr.__dict__)
+            stringexpr.value = input[1]
+            return stringexpr
+        elif input[0] == "NUMBER":
+            import gdsbin.numberexpr
+
+            numberexpr = type(gdsbin.numberexpr)(
+                gdsbin.numberexpr.__name__, gdsbin.numberexpr.__doc__
+            )
+            numberexpr.__dict__.update(gdsbin.numberexpr.__dict__)
+            numberexpr.value = input[1]
+            return numberexpr
+        elif input[0] == "KEYWORD":
+            if input[1] == "true":
+                import gdsbin.trueval
+
+                trueval = type(gdsbin.trueval)(
+                    gdsbin.trueval.__name__, gdsbin.trueval.__doc__
+                )
+                trueval.__dict__.update(gdsbin.trueval.__dict__)
+                return trueval
+            elif input[1] == "false":
+                import gdsbin.falseval
+
+                falseval = type(gdsbin.falseval)(
+                    gdsbin.falseval.__name__, gdsbin.falseval.__doc__
+                )
+                falseval.__dict__.update(gdsbin.falseval.__dict__)
+                return falseval
+            elif input[1] == "null":
+                import gdsbin.nothingval
+
+                nothingval = type(gdsbin.nothingval)(
+                    gdsbin.nothingval.__name__, gdsbin.nothingval.__doc__
+                )
+                nothingval.__dict__.update(gdsbin.nothingval.__dict__)
+                return nothingval
+        elif input[0] == "IDENT":
+            import gdsbin.ident
+
+            ident = type(gdsbin.ident)(gdsbin.ident.__name__, gdsbin.ident.__doc__)
+            ident.__dict__.update(gdsbin.ident.__dict__)
+            ident.value = input[1]
+            return ident
+        elif input[0] == "OP":
+            if input[1] == "[":
+                import gdsbin.lbracket
+
+                lbracket = type(gdsbin.lbracket)(
+                    gdsbin.lbracket.__name__, gdsbin.lbracket.__doc__
+                )
+                lbracket.__dict__.update(gdsbin.lbracket.__dict__)
+                return lbracket
+            elif input[1] == "]":
+                import gdsbin.rbracket
+
+                rbracket = type(gdsbin.rbracket)(
+                    gdsbin.rbracket.__name__, gdsbin.rbracket.__doc__
+                )
+                rbracket.__dict__.update(gdsbin.rbracket.__dict__)
+                return rbracket
+            elif input[1] == "{":
+                import gdsbin.lcurlybrace
+
+                lcurlybrace = type(gdsbin.lcurlybrace)(
+                    gdsbin.lcurlybrace.__name__, gdsbin.lcurlybrace.__doc__
+                )
+                lcurlybrace.__dict__.update(gdsbin.lcurlybrace.__dict__)
+                return lcurlybrace
+            elif input[1] == "}":
+                import gdsbin.rcurlybrace
+
+                rcurlybrace = type(gdsbin.rcurlybrace)(
+                    gdsbin.rcurlybrace.__name__, gdsbin.rcurlybrace.__doc__
+                )
+                rcurlybrace.__dict__.update(gdsbin.rcurlybrace.__dict__)
+                return rcurlybrace
+            elif input[1] == "(":
+                import gdsbin.lparen
+
+                lparen = type(gdsbin.lparen)(
+                    gdsbin.lparen.__name__, gdsbin.lparen.__doc__
+                )
+                lparen.__dict__.update(gdsbin.lparen.__dict__)
+                return lparen
+            elif input[1] == ")":
+                import gdsbin.rparen
+
+                rparen = type(gdsbin.rparen)(
+                    gdsbin.rparen.__name__, gdsbin.rparen.__doc__
+                )
+                rparen.__dict__.update(gdsbin.rparen.__dict__)
+                return rparen
+            elif input[1] == ",":
+                import gdsbin.comma
+
+                comma = type(gdsbin.comma)(gdsbin.comma.__name__, gdsbin.comma.__doc__)
+                comma.__dict__.update(gdsbin.comma.__dict__)
+                return comma
+            elif input[1] == "+":
+                import gdsbin.plus
+
+                plus = type(gdsbin.plus)(gdsbin.plus.__name__, gdsbin.plus.__doc__)
+                plus.__dict__.update(gdsbin.plus.__dict__)
+                return plus
+            elif input[1] == "-":
+                import gdsbin.minus
+
+                minus = type(gdsbin.minus)(gdsbin.minus.__name__, gdsbin.minus.__doc__)
+                minus.__dict__.update(gdsbin.minus.__dict__)
+                return minus
+            elif input[1] == "*":
+                import gdsbin.mul
+
+                mul = type(gdsbin.mul)(gdsbin.mul.__name__, gdsbin.mul.__doc__)
+                mul.__dict__.update(gdsbin.mul.__dict__)
+                return mul
+            elif input[1] == "/":
+                import gdsbin.div
+
+                div = type(gdsbin.div)(gdsbin.div.__name__, gdsbin.div.__doc__)
+                div.__dict__.update(gdsbin.div.__dict__)
+                return div
+            elif input[1] == ":":
+                import gdsbin.colon
+
+                colon = type(gdsbin.colon)(gdsbin.colon.__name__, gdsbin.colon.__doc__)
+                colon.__dict__.update(gdsbin.colon.__dict__)
+                return colon
+            else:
+                import gdsbin.operation
+
+                operation = type(gdsbin.operation)(
+                    gdsbin.operation.__name__, gdsbin.operation.__doc__
+                )
+                operation.__dict__.update(gdsbin.operation.__dict__)
+                operation.value = input[1]
+                return operation
 
 
-# print(input)
-def right(s, amount):
-    if amount < 0:
-        return s[-amount:]
-    else:
-        return s[len(s) - amount :]
+def parse_class_name(root, unit, i):
+    import gdsbin.classname
+
+    classname = type(gdsbin.classname)(
+        gdsbin.classname.__name__, gdsbin.classname.__doc__
+    )
+    classname.__dict__.update(gdsbin.classname.__dict__)
+    input2 = unit[i + 1]
+    classname.value = input2[1]
+    root.elem.append(classname)
+    return 2
+
+
+def parse_extend(root, unit, i):
+    import gdsbin.inherits
+
+    inherits = type(gdsbin.inherits)(gdsbin.inherits.__name__, gdsbin.inherits.__doc__)
+    inherits.__dict__.update(gdsbin.inherits.__dict__)
+    input2 = unit[i + 1]
+    inherits.value = input2[1]
+    root.elem.append(inherits)
+    return 2
+
+
+def parse_comment(root, input):
+    import gdsbin.comment
+
+    comment = type(gdsbin.comment)(gdsbin.comment.__name__, gdsbin.comment.__doc__)
+    comment.__dict__.update(gdsbin.comment.__dict__)
+    comment.value = input
+    root.elem.append(comment)
+    return 1
+
+
+def parse_newline(root):
+    import gdsbin.emptyline
+
+    emptyline = type(gdsbin.emptyline)(
+        gdsbin.emptyline.__name__, gdsbin.emptyline.__doc__
+    )
+    emptyline.__dict__.update(gdsbin.emptyline.__dict__)
+    root.elem.append(emptyline)
+    return 0
 
 
 def get_script():

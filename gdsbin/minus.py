@@ -1,9 +1,4 @@
-class_name = "Function"
-function = ""
-args = []
-res = ""
-ret = False
-root = None
+class_name = "Minus"
 
 
 def get_script():

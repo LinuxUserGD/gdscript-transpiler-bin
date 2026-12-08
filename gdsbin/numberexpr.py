@@ -1,5 +1,5 @@
-class_name = "Dictionaryname"
-items = []
+class_name = "Numberexpr"
+value = ""
 
 
 def get_script():

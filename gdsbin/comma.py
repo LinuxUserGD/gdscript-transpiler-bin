@@ -1,5 +1,4 @@
-class_name = "Stringname"
-string = ""
+class_name = "Comma"
 
 
 def get_script():

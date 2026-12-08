@@ -1,6 +1,4 @@
-class_name = "Ifcond"
-i = None
-root = None
+class_name = "Emptyline"
 
 
 def get_script():

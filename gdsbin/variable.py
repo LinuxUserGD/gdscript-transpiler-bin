@@ -1,10 +1,7 @@
 class_name = "Variable"
-variable = ""
-res = None
-type = ""
-st = False
-equ = False
-is_const = False
+name = ""
+type = "Variant"
+value = None
 
 
 def get_script():

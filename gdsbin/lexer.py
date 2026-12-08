@@ -50,7 +50,7 @@ KEYWORDS = {
     "and": isTrue,
     "or": isTrue,
     "not": isTrue,
-    "isTrue": isTrue,
+    "true": isTrue,
     "false": isTrue,
     "null": isTrue,
     "struct": isTrue,

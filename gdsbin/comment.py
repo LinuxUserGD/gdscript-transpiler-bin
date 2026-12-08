@@ -1,5 +1,5 @@
 class_name = "Comment"
-comment = ""
+value = ""
 
 
 def get_script():

@@ -1,7 +1,7 @@
-class_name = "Forloop"
-f = None
-i = None
-root = None
+class_name = "Constant"
+name = ""
+type = "Variant"
+value = None
 
 
 def get_script():
