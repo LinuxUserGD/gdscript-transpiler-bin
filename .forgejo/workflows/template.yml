@@ -38,17 +38,19 @@ jobs:
           rm project.godot
           rm -rf addons docker gdUnit4 zig-template
 
-          wget https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip
-          unzip Godot_v4.7.2-stable_win64.exe.zip
+          GODOT_VERSION="4.8-stable"
+
+          wget "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_win64.exe.zip"
+          unzip "Godot_v${GODOT_VERSION}_win64.exe.zip"
 
           apk add wine python3 py3-pip git ruff
 
           export WINEDEBUG=-all
 
-          wine Godot_v4.7.2-stable_win64.exe -s bin/gds.gd --headless --no-header bin/gds.gd --format bin/gds.gd
-          wine Godot_v4.7.2-stable_win64.exe -s bin/gds.gd --headless --no-header bin/gds.gd --setup
+          wine "Godot_v${GODOT_VERSION}_win64.exe" -s bin/gds.gd --headless --no-header bin/gds.gd --format bin/gds.gd
+          wine "Godot_v${GODOT_VERSION}_win64.exe" -s bin/gds.gd --headless --no-header bin/gds.gd --setup
 
-          rm Godot_v4.7.2-stable_win64.exe Godot_v4.7.2-stable_win64_console.exe Godot_v4.7.2-stable_win64.exe.zip
+          rm "Godot_v${GODOT_VERSION}_win64.exe" "Godot_v${GODOT_VERSION}_win64_console.exe" "Godot_v${GODOT_VERSION}_win64.exe.zip"
 
           python3 bin/gds.py --format bin/gds.gd
           python3 bin/gds.py --setup

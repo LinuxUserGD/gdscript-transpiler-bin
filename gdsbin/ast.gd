@@ -52,6 +52,7 @@ func parse_variable(root, unit, i):
 		var res = eval_expression([u])
 		expressions.elem.append(res)
 	var size = arr.size()
+	expressions.elem = optimize_expr(expressions.elem)
 	variable.value = expressions
 	root.elem.append(variable)
 	return 3+size+shift
@@ -79,9 +80,64 @@ func parse_constant(root, unit, i):
 		var res = eval_expression([u])
 		expressions.elem.append(res)
 	var size = arr.size()
+	expressions.elem = optimize_expr(expressions.elem)
 	constant.value = expressions
 	root.elem.append(constant)
 	return 3+size+shift
+
+func optimize_expr(unit):
+	var i: int = 0
+	var arr: Array = []
+	for u in unit:
+		if u.get_script().get_global_name() == "Lparen":
+			i+=1
+			arr.append(i)
+		elif u.get_script().get_global_name() == "Rparen":
+			arr.append(-i)
+			i-=1
+		else:
+			arr.append(0)
+	
+	var arr2: Array = []
+	var j: int = -1
+	for ch in arr:
+		if ch == 1:
+			j+=1
+		if j >= arr2.size():
+			arr2.append([ch])
+		else:
+			if j == -1:
+				j = 0
+				arr2.append([ch])
+			else:
+				arr2[j].append(ch)
+		if ch == -1:
+			j+=1
+	
+	var unit2: Array = []
+	
+	var start: int = 0
+	for cur_arr in arr2:
+		var size = cur_arr.size()
+		var arr3: Array = cut_expr(unit, start, start+size-1)
+		if arr3[0].get_script().get_global_name() == "Lparen":
+			var expressions = Expressions.new()
+			expressions.elem = cut_expr(arr3, 1, arr3.size()-2)
+			expressions.elem = optimize_expr(expressions.elem)
+			var paren = Paren.new()
+			paren.child = expressions
+			unit2.append(paren)
+		else:
+			for elem in arr3:
+				unit2.append(elem)
+		start += cur_arr.size()
+	return unit2
+
+func cut_expr(unit, start, end):
+	var arr: Array = []
+	for i in range(start, end+1):
+		arr.append(unit[i])
+	return arr
 
 func eval_expression(unit):
 	var length = unit.size()
@@ -105,6 +161,15 @@ func eval_expression(unit):
 			elif input[1] == "null":
 				var nothingval = Nothingval.new()
 				return nothingval
+			elif input[1] == "not":
+				var notval = Notval.new()
+				return notval
+			elif input[1] == "and":
+				var andval = Andval.new()
+				return andval
+			elif input[1] == "or":
+				var orval = Orval.new()
+				return orval
 		elif input[0] == "IDENT":
 			var ident = Ident.new()
 			ident.value = input[1]
@@ -146,6 +211,12 @@ func eval_expression(unit):
 			elif input[1] == ":":
 				var colon = Colon.new()
 				return colon
+			elif input[1] == "&&":
+				var and2val = And2val.new()
+				return and2val
+			elif input[1] == "||":
+				var or2val = Or2val.new()
+				return or2val
 			else:
 				var operation = Operation.new()
 				operation.value = input[1]
