@@ -43,7 +43,7 @@ jobs:
           wget "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_win64.exe.zip"
           unzip "Godot_v${GODOT_VERSION}_win64.exe.zip"
 
-          apk add wine python3 py3-pip git ruff
+          apk add --no-cache wine python3 py3-pip git ruff
 
           export WINEDEBUG=-all
 
@@ -96,11 +96,26 @@ jobs:
         env:
           CUSTOMTOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          apk add python3 python3-dev py3-pip go zig git
-          apk add patchelf=0.17.0-r0 --repository=http://dl-cdn.alpinelinux.org/alpine/v3.17/community
+          apk add --no-cache go git
+          apk add --no-cache patchelf=0.17.0-r0 --repository=http://dl-cdn.alpinelinux.org/alpine/v3.17/community
+          apk add --no-cache git bash build-base libffi-dev openssl-dev bzip2-dev zlib-dev xz-dev readline-dev sqlite-dev tk-dev zstd-dev
+          apk add --no-cache curl gcc
 
-          python3 -m pip install Nuitka[onefile] zstandard --no-cache-dir --break-system-packages
-          python3 -m nuitka bin/gds.py --onefile --lto=yes --static-libpython=no --zig --assume-yes-for-downloads --remove-output -o gds
+          export PYTHON_VERSION="2.7.18"
+
+          curl -fsSL https://pyenv.run | bash
+          env PYTHON_CONFIGURE_OPTS='--with-lto --enable-static --disable-shared' PYTHON_CFLAGS='-O3 -g0' $HOME/.pyenv/bin/pyenv install --verbose "${PYTHON_VERSION}"
+          export PYTHON="$HOME/.pyenv/versions/${PYTHON_VERSION}/bin/python"
+
+          git clone https://github.com/Nuitka/Nuitka.git
+          cd Nuitka
+          curl https://codeberg.org/LinuxUserGD/gdscript-transpiler-bin/raw/branch/dev/.forgejo/patches/fix-build.patch -o fix-build.patch
+          git apply fix-build.patch
+          $PYTHON -m pip install .
+          cd ..
+
+          $PYTHON -m pip install zstandard --no-cache-dir
+          $PYTHON -m nuitka bin/gds.py --onefile --static-libpython=yes --lto=yes --assume-yes-for-downloads --remove-output -o gds
           export BUTLER_API_KEY=${{ secrets.BUTLER_CREDENTIALS }}
           echo $BUTLER_API_KEY > key.txt
           git clone https://github.com/LinuxUserGD/butler.git
