@@ -305,14 +305,14 @@ def start(arg, formatter, stage2, stage3, package_name):
 def version_info():
     info = {
         "major": 4,
-        "minor": 7,
-        "patch": 2,
-        "hex": 263938,
+        "minor": 8,
+        "patch": 0,
+        "hex": 264192,
         "status": "stable",
         "build": "official",
-        "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+        "hash": "6b1d9928daae3867beddb1110a99468b4b09cf34",
         "timestamp": 0,
-        "string": "4.7.2-stable (official)",
+        "string": "4.8-stable (official)",
     }
     major = info.get("major")
     minor = info.get("minor")

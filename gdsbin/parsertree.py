@@ -79,6 +79,18 @@ def printtree(element, level):
             return {"Falseval": None}
         case "Nothingval":
             return {"Nothingval": None}
+        case "Notval":
+            return {"Notval": None}
+        case "Andval":
+            return {"Andval": None}
+        case "Orval":
+            return {"Orval": None}
+        case "And2val":
+            return {"And2val": None}
+        case "Or2val":
+            return {"Or2val": None}
+        case "Paren":
+            return {"Paren": {"child": printtree(element.child, level)}}
     return {"": None}
 
 
@@ -162,9 +174,21 @@ def eval_call(element):
             out += "false"
         elif element.get_script().get_global_name() == "Nothingval":
             out += "null"
+        elif element.get_script().get_global_name() == "Notval":
+            out += "not "
+        elif element.get_script().get_global_name() == "Andval":
+            out += " and "
+        elif element.get_script().get_global_name() == "Orval":
+            out += " or "
+        elif element.get_script().get_global_name() == "And2val":
+            out += " && "
+        elif element.get_script().get_global_name() == "Or2val":
+            out += " || "
         elif element.get_script().get_global_name() == "Expressions":
             for e in element.elem:
                 out += eval_call(e)
+        elif element.get_script().get_global_name() == "Paren":
+            out += "(" + eval_call(element.child) + ")"
     return out
 
 

@@ -76,6 +76,7 @@ def parse_variable(root, unit, i):
         res = eval_expression([u])
         expressions.elem.append(res)
     size = len(arr)
+    expressions.elem = optimize_expr(expressions.elem)
     variable.value = expressions
     root.elem.append(variable)
     return 3 + size + shift
@@ -112,9 +113,74 @@ def parse_constant(root, unit, i):
         res = eval_expression([u])
         expressions.elem.append(res)
     size = len(arr)
+    expressions.elem = optimize_expr(expressions.elem)
     constant.value = expressions
     root.elem.append(constant)
     return 3 + size + shift
+
+
+def optimize_expr(unit):
+    i = 0
+    arr = []
+    for u in unit:
+        if u.get_script().get_global_name() == "Lparen":
+            i += 1
+            arr.append(i)
+        elif u.get_script().get_global_name() == "Rparen":
+            arr.append(-i)
+            i -= 1
+        else:
+            arr.append(0)
+
+    arr2 = []
+    j = -1
+    for ch in arr:
+        if ch == 1:
+            j += 1
+        if j >= len(arr2):
+            arr2.append([ch])
+        else:
+            if j == -1:
+                j = 0
+                arr2.append([ch])
+            else:
+                arr2[j].append(ch)
+        if ch == -1:
+            j += 1
+
+    unit2 = []
+
+    start = 0
+    for cur_arr in arr2:
+        size = len(cur_arr)
+        arr3 = cut_expr(unit, start, start + size - 1)
+        if arr3[0].get_script().get_global_name() == "Lparen":
+            import gdsbin.expressions
+
+            expressions = type(gdsbin.expressions)(
+                gdsbin.expressions.__name__, gdsbin.expressions.__doc__
+            )
+            expressions.__dict__.update(gdsbin.expressions.__dict__)
+            expressions.elem = cut_expr(arr3, 1, len(arr3) - 2)
+            expressions.elem = optimize_expr(expressions.elem)
+            import gdsbin.paren
+
+            paren = type(gdsbin.paren)(gdsbin.paren.__name__, gdsbin.paren.__doc__)
+            paren.__dict__.update(gdsbin.paren.__dict__)
+            paren.child = expressions
+            unit2.append(paren)
+        else:
+            for elem in arr3:
+                unit2.append(elem)
+        start += len(cur_arr)
+    return unit2
+
+
+def cut_expr(unit, start, end):
+    arr = []
+    for i in range(start, end + 1):
+        arr.append(unit[i])
+    return arr
 
 
 def eval_expression(unit):
@@ -164,6 +230,28 @@ def eval_expression(unit):
                 )
                 nothingval.__dict__.update(gdsbin.nothingval.__dict__)
                 return nothingval
+            elif input[1] == "not":
+                import gdsbin.notval
+
+                notval = type(gdsbin.notval)(
+                    gdsbin.notval.__name__, gdsbin.notval.__doc__
+                )
+                notval.__dict__.update(gdsbin.notval.__dict__)
+                return notval
+            elif input[1] == "and":
+                import gdsbin.andval
+
+                andval = type(gdsbin.andval)(
+                    gdsbin.andval.__name__, gdsbin.andval.__doc__
+                )
+                andval.__dict__.update(gdsbin.andval.__dict__)
+                return andval
+            elif input[1] == "or":
+                import gdsbin.orval
+
+                orval = type(gdsbin.orval)(gdsbin.orval.__name__, gdsbin.orval.__doc__)
+                orval.__dict__.update(gdsbin.orval.__dict__)
+                return orval
         elif input[0] == "IDENT":
             import gdsbin.ident
 
@@ -256,6 +344,22 @@ def eval_expression(unit):
                 colon = type(gdsbin.colon)(gdsbin.colon.__name__, gdsbin.colon.__doc__)
                 colon.__dict__.update(gdsbin.colon.__dict__)
                 return colon
+            elif input[1] == "&&":
+                import gdsbin.and2val
+
+                and2val = type(gdsbin.and2val)(
+                    gdsbin.and2val.__name__, gdsbin.and2val.__doc__
+                )
+                and2val.__dict__.update(gdsbin.and2val.__dict__)
+                return and2val
+            elif input[1] == "||":
+                import gdsbin.or2val
+
+                or2val = type(gdsbin.or2val)(
+                    gdsbin.or2val.__name__, gdsbin.or2val.__doc__
+                )
+                or2val.__dict__.update(gdsbin.or2val.__dict__)
+                return or2val
             else:
                 import gdsbin.operation
 
