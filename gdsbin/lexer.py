@@ -546,11 +546,7 @@ def _lex_number(tokenprops, _i, _src, _n):
             not is_hex
             and (c == "e" or c == "E")
             and _i + 1 < _n
-            and (
-                _src[_i + 1].is_valid_int()
-                or _src[_i + 1] == "-"
-                or _src[_i + 1] == "+"
-            )
+            and (_src[_i + 1].isdigit() or _src[_i + 1] == "-" or _src[_i + 1] == "+")
         ):
             _i += 2
         else:

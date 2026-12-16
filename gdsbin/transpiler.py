@@ -481,6 +481,12 @@ def dict(arg):
     while 0 <= arg.find(".get_end()"):
         arg = arg.replace(".get_end()", ".end()")
         con = True
+    while 0 <= arg.find(".is_valid_int()"):
+        arg = arg.replace(".is_valid_int()", ".isdigit()")
+        con = True
+    while 0 <= arg.find("is_instance_of("):
+        arg = arg.replace("is_instance_of(", "isinstance(")
+        con = True
     while 0 <= arg.find(".push_back("):
         arg = arg.replace(".push_back(", ".append(")
         con = True
