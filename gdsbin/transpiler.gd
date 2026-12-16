@@ -464,6 +464,12 @@ func dict(arg: String) -> String:
 	while arg.contains(".get_end()"):
 		arg = arg.replace(".get_end()", ".end()")
 		con = true
+	while arg.contains(".is_valid_int()"):
+		arg = arg.replace(".is_valid_int()", ".isdigit()")
+		con = true
+	while arg.contains("is_instance_of("):
+		arg = arg.replace("is_instance_of(", "isinstance(")
+		con = true
 	while arg.contains(".push_back("):
 		arg = arg.replace(".push_back(", ".append(")
 		con = true
