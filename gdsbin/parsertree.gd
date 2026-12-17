@@ -6,178 +6,179 @@ class_name Parsertree
 ##
 
 ## Method to process input string and list of tokens
+func isinstanceof(element, classname: String):
+	return element.get_script().get_global_name() == classname
+
 
 func printtree(element, level: int) -> Dictionary:
-	match element.get_script().get_global_name():
-		"Root":
-			var dictionary: Dictionary = {}
-			if element.elem.size() > 0:
-				for i in range (0, element.elem.size()):
-					dictionary["Root " + str(i)] = printtree(element.elem[i], level)
-			return dictionary
-		"Comment":
-			return {"Comment": {"value": {element.value: null}}}
-		"Classname":
-			return {"Classname": {"value": {element.value: null}}}
-		"Inherits":
-			return {"Inherits": {"value": {element.value: null}}}
-		"Ident":
-			return {"Ident": {"value": {element.value: null}}}
-		"Emptyline":
-			return {"Emptyline": null}
-		"Variable":
-			return {"Variable": {"name": {element.name: null}, "type": {element.type: null}, "value": printtree(element.value, level)}}
-		"Constant":
-			return {"Constant": {"name": {element.name: null}, "type": {element.type: null}, "value": printtree(element.value, level)}}
-		"Stringexpr":
-			return {"Stringexpr": {"value": {element.value: null}}}
-		"Numberexpr":
-			return {"Numberexpr": {"value": {element.value: null}}}
-		"Expressions":
-			var dictionary: Dictionary = {}
-			if element.elem.size() > 0:
-				for i in range (0, element.elem.size()):
-					dictionary["Expression " + str(i)] = printtree(element.elem[i], level)
-			return dictionary
-		"Operation":
-			return {"Operation": {"value": {element.value: null}}}
-		"Lbracket":
-			return {"Lbracket": null}
-		"Rbracket":
-			return {"Rbracket": null}
-		"Lparen":
-			return {"Lparen": null}
-		"Rparen":
-			return {"Rparen": null}
-		"Lcurlybrace":
-			return {"Lcurlybrace": null}
-		"Rcurlybrace":
-			return {"Rcurlybrace": null}
-		"Comma":
-			return {"Comma": null}
-		"Colon":
-			return {"Colon": null}
-		"Plus":
-			return {"Plus": null}
-		"Minus":
-			return {"Minus": null}
-		"Mul":
-			return {"Mul": null}
-		"Div":
-			return {"Div": null}
-		"Trueval":
-			return {"Trueval": null}
-		"Falseval":
-			return {"Falseval": null}
-		"Nothingval":
-			return {"Nothingval": null}
-		"Notval":
-			return {"Notval": null}
-		"Andval":
-			return {"Andval": null}
-		"Orval":
-			return {"Orval": null}
-		"And2val":
-			return {"And2val": null}
-		"Or2val":
-			return {"Or2val": null}
-		"Paren":
-			return {"Paren": {"child": printtree(element.child, level)}}
+	if isinstanceof(element, "Root"):
+		var dictionary: Dictionary = {}
+		if element.elem.size() > 0:
+			for i in range (0, element.elem.size()):
+				dictionary["Root " + str(i)] = printtree(element.elem[i], level)
+		return dictionary
+	elif isinstanceof(element, "Comment"):
+		return {"Comment": {"value": {element.value: null}}}
+	elif isinstanceof(element, "Classname"):
+		return {"Classname": {"value": {element.value: null}}}
+	elif isinstanceof(element, "Inherits"):
+		return {"Inherits": {"value": {element.value: null}}}
+	elif isinstanceof(element, "Ident"):
+		return {"Ident": {"value": {element.value: null}}}
+	elif isinstanceof(element, "Emptyline"):
+		return {"Emptyline": null}
+	elif isinstanceof(element, "Variable"):
+		return {"Variable": {"name": {element.name: null}, "type": {element.type: null}, "value": printtree(element.value, level)}}
+	elif isinstanceof(element, "Constant"):
+		return {"Constant": {"name": {element.name: null}, "type": {element.type: null}, "value": printtree(element.value, level)}}
+	elif isinstanceof(element, "Stringexpr"):
+		return {"Stringexpr": {"value": {element.value: null}}}
+	elif isinstanceof(element, "Numberexpr"):
+		return {"Numberexpr": {"value": {element.value: null}}}
+	elif isinstanceof(element, "Expressions"):
+		var dictionary: Dictionary = {}
+		if element.elem.size() > 0:
+			for i in range (0, element.elem.size()):
+				dictionary["Expression " + str(i)] = printtree(element.elem[i], level)
+		return dictionary
+	elif isinstanceof(element, "Operation"):
+		return {"Operation": {"value": {element.value: null}}}
+	elif isinstanceof(element, "Lbracket"):
+		return {"Lbracket": null}
+	elif isinstanceof(element, "Rbracket"):
+		return {"Rbracket": null}
+	elif isinstanceof(element, "Lparen"):
+		return {"Lparen": null}
+	elif isinstanceof(element, "Rparen"):
+		return {"Rparen": null}
+	elif isinstanceof(element, "Lcurlybrace"):
+		return {"Lcurlybrace": null}
+	elif isinstanceof(element, "Rcurlybrace"):
+		return {"Rcurlybrace": null}
+	elif isinstanceof(element, "Comma"):
+		return {"Comma": null}
+	elif isinstanceof(element, "Colon"):
+		return {"Colon": null}
+	elif isinstanceof(element, "Plus"):
+		return {"Plus": null}
+	elif isinstanceof(element, "Minus"):
+		return {"Minus": null}
+	elif isinstanceof(element, "Mul"):
+		return {"Mul": null}
+	elif isinstanceof(element, "Div"):
+		return {"Div": null}
+	elif isinstanceof(element, "Trueval"):
+		return {"Trueval": null}
+	elif isinstanceof(element, "Falseval"):
+		return {"Falseval": null}
+	elif isinstanceof(element, "Nothingval"):
+		return {"Nothingval": null}
+	elif isinstanceof(element, "Notval"):
+		return {"Notval": null}
+	elif isinstanceof(element, "Andval"):
+		return {"Andval": null}
+	elif isinstanceof(element, "Orval"):
+		return {"Orval": null}
+	elif isinstanceof(element, "And2val"):
+		return {"And2val": null}
+	elif isinstanceof(element, "Or2val"):
+		return {"Or2val": null}
+	elif isinstanceof(element, "Paren"):
+		return {"Paren": {"child": printtree(element.child, level)}}
 	return {"": null}
 
 func printpt(element, level: int) -> String:
-	match element.get_script().get_global_name():
-		"Root":
-			var out: String = ""
-			if element.elem.size() > 0:
-				for e in element.elem:
-					for i in range(level):
-						out += "	"
-					out += printpt(e, level)
-			return out
-		"Comment":
-			return element.value + "\n"
-		"Classname":
-			return "class_name " + element.value + "\n"
-		"Inherits":
-			return "extends " + element.value + "\n"
-		"Emptyline":
-			return "\n"
-		"Variable":
-			var out = "var"
-			out += " " + element.name
-			if element.type != "Variant":
-				out += ": " + element.type
-			out += " = "
-			out += eval_call(element.value)
-			return out + "\n"
-		"Constant":
-			var out = "const"
-			out += " " + element.name
-			if element.type != "Variant":
-				out += ": " + element.type
-			out += " = "
-			out += eval_call(element.value)
-			return out + "\n"
+	if isinstanceof(element, "Root"):
+		var out: String = ""
+		if element.elem.size() > 0:
+			for e in element.elem:
+				for i in range(level):
+					out += "	"
+				out += printpt(e, level)
+		return out
+	elif isinstanceof(element, "Comment"):
+		return element.value + "\n"
+	elif isinstanceof(element, "Classname"):
+		return "class_name " + element.value + "\n"
+	elif isinstanceof(element, "Inherits"):
+		return "extends " + element.value + "\n"
+	elif isinstanceof(element, "Emptyline"):
+		return "\n"
+	elif isinstanceof(element, "Variable"):
+		var out = "var"
+		out += " " + element.name
+		if element.type != "Variant":
+			out += ": " + element.type
+		out += " = "
+		out += eval_call(element.value)
+		return out + "\n"
+	elif isinstanceof(element, "Constant"):
+		var out = "const"
+		out += " " + element.name
+		if element.type != "Variant":
+			out += ": " + element.type
+		out += " = "
+		out += eval_call(element.value)
+		return out + "\n"
 	return ""
 
 func eval_call(element):
 	var out: String = ""
 	if element != null:
-		if element.get_script().get_global_name() == "Stringexpr":
+		if isinstanceof(element, "Stringexpr"):
 			out += '"'
 			out += element.value
 			out += '"'
-		elif element.get_script().get_global_name() == "Numberexpr":
+		elif isinstanceof(element, "Numberexpr"):
 			out += element.value
-		elif element.get_script().get_global_name() == "Operation":
+		elif isinstanceof(element, "Operation"):
 			out += element.value
-		elif element.get_script().get_global_name() == "Ident":
+		elif isinstanceof(element, "Ident"):
 			out += element.value
-		elif element.get_script().get_global_name() == "Lbracket":
+		elif isinstanceof(element, "Lbracket"):
 			out += "["
-		elif element.get_script().get_global_name() == "Rbracket":
+		elif isinstanceof(element, "Rbracket"):
 			out += "]"
-		elif element.get_script().get_global_name() == "Lparen":
+		elif isinstanceof(element, "Lparen"):
 			out += "("
-		elif element.get_script().get_global_name() == "Rparen":
+		elif isinstanceof(element, "Rparen"):
 			out += ")"
-		elif element.get_script().get_global_name() == "Lcurlybrace":
+		elif isinstanceof(element, "Lcurlybrace"):
 			out += "{"
-		elif element.get_script().get_global_name() == "Rcurlybrace":
+		elif isinstanceof(element, "Rcurlybrace"):
 			out += "}"
-		elif element.get_script().get_global_name() == "Comma":
+		elif isinstanceof(element, "Comma"):
 			out += ", "
-		elif element.get_script().get_global_name() == "Colon":
+		elif isinstanceof(element, "Colon"):
 			out += ": "
-		elif element.get_script().get_global_name() == "Plus":
+		elif isinstanceof(element, "Plus"):
 			out += " + "
-		elif element.get_script().get_global_name() == "Minus":
+		elif isinstanceof(element, "Minus"):
 			out += " - "
-		elif element.get_script().get_global_name() == "Mul":
+		elif isinstanceof(element, "Mul"):
 			out += " * "
-		elif element.get_script().get_global_name() == "Div":
+		elif isinstanceof(element, "Div"):
 			out += " / "
-		elif element.get_script().get_global_name() == "Trueval":
+		elif isinstanceof(element, "Trueval"):
 			out += "true"
-		elif element.get_script().get_global_name() == "Falseval":
+		elif isinstanceof(element, "Falseval"):
 			out += "false"
-		elif element.get_script().get_global_name() == "Nothingval":
+		elif isinstanceof(element, "Nothingval"):
 			out += "null"
-		elif element.get_script().get_global_name() == "Notval":
+		elif isinstanceof(element, "Notval"):
 			out += "not "
-		elif element.get_script().get_global_name() == "Andval":
+		elif isinstanceof(element, "Andval"):
 			out += " and "
-		elif element.get_script().get_global_name() == "Orval":
+		elif isinstanceof(element, "Orval"):
 			out += " or "
-		elif element.get_script().get_global_name() == "And2val":
+		elif isinstanceof(element, "And2val"):
 			out += " && "
-		elif element.get_script().get_global_name() == "Or2val":
+		elif isinstanceof(element, "Or2val"):
 			out += " || "
-		elif element.get_script().get_global_name() == "Expressions":
+		elif isinstanceof(element, "Expressions"):
 			for e in element.elem:
 				out += eval_call(e)
-		elif element.get_script().get_global_name() == "Paren":
+		elif isinstanceof(element, "Paren"):
 			out += "(" + eval_call(element.child) + ")"
 	return out
 
